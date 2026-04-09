@@ -1,0 +1,42 @@
+seed: 2026
+data:
+  features_path: AwA2/AwA2-features/Animals_with_Attributes2/Features/ResNet101/AwA2-features.txt
+  labels_path: AwA2/AwA2-features/Animals_with_Attributes2/Features/ResNet101/AwA2-labels.txt
+  filenames_path: AwA2/AwA2-features/Animals_with_Attributes2/Features/ResNet101/AwA2-filenames.txt
+  classes_path: AwA2/AwA2-base/Animals_with_Attributes2/classes.txt
+  split_path: data/split_seed2026_train60_test40.json
+
+split:
+  train_size: 0.6
+  test_size: 0.4
+  stratified: true
+
+cv:
+  n_splits: 5
+  shuffle: true
+  random_state: 2026
+
+knn:
+  n_neighbors: [1, 3, 5, 7, 9, 11, 15, 21]
+  weights: ["uniform", "distance"]
+  metrics: ["euclidean", "manhattan"]
+
+nca:
+  enabled: true
+  n_components: [32, 64, 128, "full"]
+  max_iter: 300
+  tol: 1.0e-5
+  init: "pca"
+  random_state: 2026
+
+ablation:
+  standardization: [true, false]
+  seeds: [2026, 7, 42]
+  quick_mode: false
+
+output:
+  root: outputs
+  figures_dir: outputs/figures
+  metrics_csv: outputs/metrics.csv
+  summary_json: outputs/summary.json
+  latex_table_path: outputs/results_table.tex

@@ -1,0 +1,143 @@
+% CVPR 2026 Paper Template; see https://github.com/cvpr-org/author-kit
+
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+%%%%%%%%% PAPER TYPE  - PLEASE UPDATE FOR FINAL VERSION
+\usepackage{cvpr}              % To produce the CAMERA-READY version
+% \usepackage[review]{cvpr}      % To produce the REVIEW version
+% \usepackage[pagenumbers]{cvpr} % To force page numbers, e.g. for an arXiv version
+
+\usepackage{ctex}
+\usepackage{float}
+\usepackage{booktabs}
+
+% Import additional packages in the preamble file, before hyperref
+\input{preamble}
+
+% It is strongly recommended to use hyperref, especially for the review version.
+% hyperref with option pagebackref eases the reviewers' job.
+% Please disable hyperref *only* if you encounter grave issues, 
+% e.g. with the file validation for the camera-ready version.
+%
+% If you comment hyperref and then uncomment it, you should delete *.aux before re-running LaTeX.
+% (Or just hit 'q' on the first LaTeX run, let it finish, and you should be clear).
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+
+
+%%%%%%%%% TITLE - PLEASE UPDATE
+\title{Course Project 2: KNN Classification with Different Distance Metrics}
+
+%%%%%%%%% AUTHORS - PLEASE UPDATE
+\author{Zhiyang Tang 523031910097}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+This project studies how distance metrics influence K-Nearest Neighbors (KNN) performance for image classification.
+We use the Animals with Attributes 2 (AwA2) dataset with pre-extracted deep features, compare two standard distances
+(Euclidean and Manhattan), and further apply metric learning to improve neighborhood quality.
+The main objective is to build a reproducible pipeline and analyze when and why a learned metric helps KNN.
+
+\section{Experimental Setting}
+\subsection{Dataset and Features}
+AwA2 contains 37,322 images from 50 animal classes.
+Following the course requirement, data are split into 60\% training and 40\% testing with stratified sampling at the class level.
+The experiment uses the provided ResNet101 deep feature vectors and official labels.
+
+\subsection{Train/Test Split and Validation}
+We fix the random seed for reproducibility and save split indices in a JSON file.
+Hyper-parameters are selected by K-fold cross-validation on the training set only (default: 5 folds),
+while the test set is used once for final evaluation.
+
+\subsection{Methods}
+\paragraph{KNN Baselines}
+We train KNN classifiers with two distance metrics:
+\begin{itemize}
+    \item Euclidean distance (\texttt{metric = euclidean})
+    \item Manhattan distance (\texttt{metric = manhattan})
+\end{itemize}
+For each metric, we independently tune:
+\begin{itemize}
+    \item number of neighbors \(k \in \{1,3,5,7,9,11,15,21\}\)
+    \item weighting strategy \(\in\) \{uniform, distance\}
+\end{itemize}
+
+\paragraph{Metric Learning}
+We adopt Neighborhood Components Analysis (NCA) to learn a linear transformation of features that improves nearest-neighbor
+classification. After transforming features with NCA, we run KNN in the learned space and tune KNN hyper-parameters by CV.
+
+\subsection{Evaluation Metrics}
+We report Top-1 Accuracy as the primary metric and Macro-F1 as a class-balanced complement.
+To further understand behavior, we analyze confusion matrices and perform ablations on:
+\begin{itemize}
+    \item sensitivity to \(k\)
+    \item effect of feature standardization
+    \item robustness across multiple random seeds
+\end{itemize}
+
+\section{Experimental Results}
+\subsection{Main Comparison}
+Table~\ref{tab:main_results} summarizes the core models.
+Please regenerate this table after running scripts:
+
+\begin{table}[H]
+    \centering
+    \caption{Main results for KNN with different distance metrics and NCA+KNN.}
+    \label{tab:main_results}
+    \IfFileExists{../outputs/results_table.tex}{
+        \input{../outputs/results_table.tex}
+    }{
+        \begin{tabular}{lcc}
+            \toprule
+            Method & Accuracy & Macro-F1 \\
+            \midrule
+            Run \texttt{python src/run\_all.py} to generate table & - & - \\
+            \bottomrule
+        \end{tabular}
+    }
+\end{table}
+
+\subsection{Ablation and Analysis}
+The k-sensitivity curve is shown in Fig.~\ref{fig:k_curve}.
+It compares Euclidean-KNN, Manhattan-KNN, and NCA+KNN under varying \(k\).
+
+\begin{figure}[H]
+    \centering
+    \IfFileExists{../outputs/figures/k_sensitivity_curve.png}{
+        \includegraphics[width=0.95\linewidth]{../outputs/figures/k_sensitivity_curve.png}
+    }{
+        \fbox{\parbox{0.9\linewidth}{Run \texttt{python src/run\_all.py} to generate k-sensitivity figure.}}
+    }
+    \caption{Accuracy trends under different \(k\) values.}
+    \label{fig:k_curve}
+\end{figure}
+
+The best model confusion matrix is shown in Fig.~\ref{fig:cm}, indicating which classes are most frequently confused.
+
+\begin{figure}[H]
+    \centering
+    \IfFileExists{../outputs/figures/best_model_confusion_matrix.png}{
+        \includegraphics[width=0.95\linewidth]{../outputs/figures/best_model_confusion_matrix.png}
+    }{
+        \fbox{\parbox{0.9\linewidth}{Run \texttt{python src/run\_all.py} to generate confusion matrix figure.}}
+    }
+    \caption{Normalized confusion matrix of the best-performing core model.}
+    \label{fig:cm}
+\end{figure}
+
+\subsection{Observations}
+\begin{itemize}
+    \item Euclidean and Manhattan distances can lead to different neighborhood structures and therefore different class boundaries.
+    \item NCA typically improves KNN when the original feature space is not well aligned with class-wise local neighborhoods.
+    \item Standardization is important for distance-based methods, especially when feature dimensions have different scales.
+\end{itemize}
+
+\section{Conclusion}
+This project demonstrates that distance selection is a key factor for KNN performance on deep features.
+Beyond fixed distances, metric learning (NCA) provides a principled way to adapt the feature geometry for nearest-neighbor
+classification and can improve both accuracy and robustness.
+Future work may explore non-linear metric learning or prototype-based methods for further gains.
+
+\end{document}
